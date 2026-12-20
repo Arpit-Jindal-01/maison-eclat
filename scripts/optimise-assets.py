@@ -131,13 +131,18 @@ def unmarked(src: str) -> Path:
     return out
 
 
-def video(src: str, dest: str, name: str, gop: int = 48, webm: bool = True) -> None:
+def video(src: str, dest: str, name: str, gop: int = 48, webm: bool = True, hero: bool = False) -> None:
+    """hero=True: the full-bleed opening film is shown ~1.5x its size, so it gets far more bitrate
+    (CRF 17 / 24 instead of 23 / 36) and a light unsharp mask; still under the 4 MB per-loop budget."""
     s = unmarked(src)
     o = OUT / "videos" / dest
-    ff("-i", str(s), "-an", "-c:v", "libx264", "-profile:v", "high", "-pix_fmt", "yuv420p",
-       "-crf", "23", "-preset", "slow", "-g", str(gop), "-bf", "0", "-movflags", "+faststart", str(o / f"{name}.mp4"))
+    vf = ["-vf", "unsharp=5:5:0.55:5:5:0"] if hero else []
+    ff("-i", str(s), "-an", *vf, "-c:v", "libx264", "-profile:v", "high", "-pix_fmt", "yuv420p",
+       "-crf", "17" if hero else "23", "-preset", "slow", *(["-tune", "film"] if hero else []),
+       "-g", str(gop), "-bf", "2" if hero else "0", "-movflags", "+faststart", str(o / f"{name}.mp4"))
     if webm:
-        ff("-i", str(s), "-an", "-c:v", "libvpx-vp9", "-pix_fmt", "yuv420p", "-crf", "36", "-b:v", "0", "-row-mt", "1",
+        ff("-i", str(s), "-an", *vf, "-c:v", "libvpx-vp9", "-pix_fmt", "yuv420p", "-crf", "24" if hero else "36",
+           "-b:v", "0", "-row-mt", "1", *(["-deadline", "good", "-cpu-used", "2"] if hero else []),
            "-g", str(gop), str(o / f"{name}.webm"))
     poster(s, o / f"{name}-poster.webp")
     print(f"{dest}/{name}")
@@ -167,7 +172,7 @@ image("pear-cluster-ring.webp", "hero", "hero-still")
 
 # Videos.
 # Opening film (owner-supplied 2026-12-20, replaces silk-parure.mp4, whose original stays in assets-src).
-video("maison-reel-hd.mp4", "hero", "maison-reel")
+video("maison-reel-hd.mp4", "hero", "maison-reel", hero=True)
 video("atelier-setting.mp4", "craftsmanship", "atelier-setting")
 video("marble-flatlay.mp4", "campaign", "marble-flatlay")
 video("solitaire-macro.mp4", "scroll", "diamond-reveal", gop=4, webm=False)
