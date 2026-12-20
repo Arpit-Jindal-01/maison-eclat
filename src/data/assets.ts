@@ -82,7 +82,7 @@ const film = (id: string, path: string, label: string, opts: { webm?: boolean; d
 })
 
 export const FILMS = {
-  hero: film('HERO-01', 'hero/maison-reel', 'The Maison’s salon, then a solitaire, a line bracelet and pear drops in close-up', { width: 720, height: 404 }),
+  hero: film('HERO-01', 'hero/maison-reel', 'The Maison’s salon, then a cluster ring, pear pendant, pear drops and line bracelet on marble and lavender silk', { width: 1088, height: 612 }),
   craft: film('CRAFT-02', 'craftsmanship/atelier-setting', 'A setter at the bench closing the claws of a solitaire, from wide to macro'),
   campaign: film('CAMP-01', 'campaign/marble-flatlay', 'The Lumière parure on marble and silk as the light moves'),
   diamond: {

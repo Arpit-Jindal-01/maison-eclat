@@ -96,7 +96,9 @@ SKIP_FRAMES = {"atelier-setting.mp4": 60}
 # maison-reel.mp4 (848x478, re-encoded by a messenger): the boutique shots carry a second, baked-in
 # sparkle that moves with the camera. Both marks always lie right of x=735, so a centred 720x405
 # frame from the left edge contains neither. Nothing is painted or upscaled.
-CROP = {"maison-reel.mp4": "crop=720:405:0:36"}
+CROP = {"maison-reel.mp4": "crop=720:405:0:36",
+        # Full-quality Gemini cut (1280x720): same marks, right of x=1120; centred 1088x612 from the left.
+        "maison-reel-hd.mp4": "crop=1088:612:0:54"}
 
 
 def unmarked(src: str) -> Path:
@@ -165,7 +167,7 @@ image("pear-cluster-ring.webp", "hero", "hero-still")
 
 # Videos.
 # Opening film (owner-supplied 2026-12-20, replaces silk-parure.mp4, whose original stays in assets-src).
-video("maison-reel.mp4", "hero", "maison-reel")
+video("maison-reel-hd.mp4", "hero", "maison-reel")
 video("atelier-setting.mp4", "craftsmanship", "atelier-setting")
 video("marble-flatlay.mp4", "campaign", "marble-flatlay")
 video("solitaire-macro.mp4", "scroll", "diamond-reveal", gop=4, webm=False)
