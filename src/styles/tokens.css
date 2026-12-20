@@ -1,0 +1,137 @@
+/* ==========================================================================
+   MAISON ÉCLAT — Design tokens
+   Single source of truth. Tailwind's @theme turns these into utilities
+   (bg-pearl, text-plum-900, font-display, text-display-xl, ease-luxe, ...).
+   Raw custom properties stay available as var(--color-*) for bespoke CSS.
+   ========================================================================== */
+
+@theme {
+  /* ---- Reset Tailwind's default palette: we only ship brand colours ---- */
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  /* ---- Neutrals: pearl → ivory (surfaces) ---- */
+  --color-pearl: #fbf9f6;      /* page background */
+  --color-ivory: #f4eee4;      /* warm alternate surface */
+  --color-ivory-deep: #e9e0d2; /* hairlines on ivory, pressed states */
+
+  /* ---- Lavender (atmosphere, never loud) ---- */
+  --color-lavender-50: #f6f3fa;
+  --color-lavender-100: #eee9f6;
+  --color-lavender-200: #ddd3ec;
+  --color-lavender-300: #c9bce0;
+  --color-lavender-400: #b2a0d2;
+  --color-lavender-500: #9c88c2;
+
+  /* ---- Plum (ink, depth, primary action) ---- */
+  --color-plum-500: #6b4a7e;
+  --color-plum-600: #5a3b6b;
+  --color-plum-700: #4a2a5a;
+  --color-plum-800: #3a1f47;
+  --color-plum-900: #2a1633;   /* primary text */
+  --color-plum-950: #1a0d21;   /* dark sections (campaign, diamond reveal) */
+
+  /* ---- Champagne gold (accent; decorative unless noted) ---- */
+  --color-champagne-100: #f3e8d4;
+  --color-champagne-200: #e6d2ae;
+  --color-champagne-400: #c8a46b; /* lines, glints, icons on dark */
+  --color-champagne-600: #82632f; /* AA-safe small text on pearl/ivory */
+
+  /* ---- Semantic aliases ---- */
+  --color-surface: var(--color-pearl);
+  --color-surface-alt: var(--color-ivory);
+  --color-surface-inverse: var(--color-plum-950);
+  --color-ink: var(--color-plum-900);
+  --color-ink-muted: #6e5f74;     /* 5.6:1 on pearl */
+  --color-ink-inverse: var(--color-pearl);
+  --color-line: rgb(42 22 51 / 0.12);
+  --color-line-inverse: rgb(251 249 246 / 0.16);
+  --color-accent: var(--color-champagne-400);
+  --color-focus: var(--color-plum-500);
+
+  /* ---- Typography ---- */
+  --font-display: "Cormorant Garamond Variable", "Cormorant Garamond", "Bodoni Moda", Georgia, serif;
+  --font-sans: "Manrope Variable", "Manrope", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* Fluid display scale (min @ 375px → max @ 1920px) */
+  --text-display-2xl: clamp(3.75rem, 1.9rem + 9.2vw, 12rem);
+  --text-display-2xl--line-height: 0.88;
+  --text-display-2xl--letter-spacing: -0.03em;
+  --text-display-xl: clamp(3rem, 1.8rem + 6vw, 8.5rem);
+  --text-display-xl--line-height: 0.92;
+  --text-display-xl--letter-spacing: -0.025em;
+  --text-display-lg: clamp(2.5rem, 1.7rem + 3.8vw, 6rem);
+  --text-display-lg--line-height: 0.98;
+  --text-display-lg--letter-spacing: -0.02em;
+  --text-display-md: clamp(2rem, 1.5rem + 2.4vw, 4rem);
+  --text-display-md--line-height: 1.04;
+  --text-display-md--letter-spacing: -0.015em;
+  --text-display-sm: clamp(1.625rem, 1.35rem + 1.2vw, 2.5rem);
+  --text-display-sm--line-height: 1.12;
+
+  /* Interface / body scale */
+  --text-eyebrow: 0.6875rem;          /* 11px, uppercase, tracked */
+  --text-eyebrow--line-height: 1.4;
+  --text-eyebrow--letter-spacing: 0.28em;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.5;
+  --text-body: clamp(0.9375rem, 0.9rem + 0.15vw, 1.0625rem);
+  --text-body--line-height: 1.7;
+  --text-lead: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  --text-lead--line-height: 1.6;
+
+  --tracking-luxe: 0.28em;
+  --tracking-wide-sm: 0.12em;
+
+  /* ---- Spacing: named rhythm on top of Tailwind's 0.25rem grid ---- */
+  --spacing-gutter: clamp(1.25rem, 0.6rem + 3.2vw, 4.5rem);
+  --spacing-section: clamp(6rem, 3.6rem + 10vw, 14rem);
+  --spacing-section-sm: clamp(4rem, 2.8rem + 5vw, 8rem);
+  --spacing-stack: clamp(1.5rem, 1rem + 2vw, 3rem);
+  --spacing-header: 4.5rem;
+
+  /* ---- Layout ---- */
+  --container-content: 90rem;   /* 1440 */
+  --container-wide: 110rem;     /* 1760 */
+  --container-prose: 38rem;
+  --container-narrow: 52rem;
+
+  /* ---- Breakpoints (mobile-first; Tailwind defaults + xs + 3xl) ---- */
+  --breakpoint-xs: 30rem;   /* 480  large phones */
+  --breakpoint-sm: 40rem;   /* 640  */
+  --breakpoint-md: 48rem;   /* 768  tablets */
+  --breakpoint-lg: 64rem;   /* 1024 small laptops */
+  --breakpoint-xl: 80rem;   /* 1280 desktop */
+  --breakpoint-2xl: 96rem;  /* 1536 large desktop */
+  --breakpoint-3xl: 120rem; /* 1920 cinema */
+
+  /* ---- Radii: jewellery is precise; keep corners crisp ---- */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-pill: 999px;
+
+  /* ---- Elevation: soft, warm, low-opacity — never grey drop shadows ---- */
+  --shadow-hairline: 0 0 0 1px var(--color-line);
+  --shadow-soft: 0 1px 2px rgb(42 22 51 / 0.04), 0 12px 32px -12px rgb(42 22 51 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(42 22 51 / 0.04), 0 32px 64px -24px rgb(42 22 51 / 0.22);
+
+  /* ---- Motion (mirrored in src/animations/tokens.ts) ---- */
+  --ease-luxe: cubic-bezier(0.16, 1, 0.3, 1);     /* expo-out: reveals */
+  --ease-silk: cubic-bezier(0.65, 0, 0.35, 1);    /* in-out: masks, page moves */
+  --ease-settle: cubic-bezier(0.33, 1, 0.68, 1);  /* gentle out: hovers */
+  --duration-fast: 240ms;
+  --duration-base: 600ms;
+  --duration-slow: 1100ms;
+  --duration-cinematic: 1800ms;
+}
+
+/* Non-theme runtime variables */
+:root {
+  --header-offset: var(--spacing-header);
+  --grain-opacity: 0.035;
+  color-scheme: light;
+}

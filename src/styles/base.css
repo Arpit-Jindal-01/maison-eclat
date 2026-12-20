@@ -1,0 +1,96 @@
+/* Global element defaults. Keep this file small: components own their styles. */
+@layer base {
+  html {
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    /* Cormorant defaults to old-style figures ("1" reads as "I"): force lining. */
+    font-feature-settings: "lnum" 1;
+    scroll-padding-top: var(--header-offset);
+  }
+
+  body {
+    min-height: 100svh;
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-wrap: balance;
+  }
+
+  p { text-wrap: pretty; }
+
+  img, video, canvas, svg { display: block; max-width: 100%; }
+
+  ::selection {
+    background: var(--color-lavender-200);
+    color: var(--color-plum-900);
+  }
+
+  :focus-visible {
+    outline: 1.5px solid var(--color-focus);
+    outline-offset: 4px;
+    border-radius: var(--radius-xs);
+  }
+}
+
+/* Reusable bespoke utilities (usable as Tailwind classes) */
+@utility container-luxe {
+  width: 100%;
+  max-width: var(--container-content);
+  margin-inline: auto;
+  padding-inline: var(--spacing-gutter);
+}
+
+@utility container-wide {
+  width: 100%;
+  max-width: var(--container-wide);
+  margin-inline: auto;
+  padding-inline: var(--spacing-gutter);
+}
+
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-size: var(--text-eyebrow);
+  line-height: var(--text-eyebrow--line-height);
+  letter-spacing: var(--tracking-luxe);
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+@utility hairline {
+  height: 1px;
+  background: currentColor;
+  opacity: 0.18;
+}
+
+/* Champagne rule used to underline/divide editorial moments */
+@utility rule-champagne {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-champagne-400), transparent);
+}
+
+/* Elements GSAP will reveal start hidden only when JS + motion are available,
+   so no-JS and reduced-motion users always see content. */
+@layer base {
+  .js-motion [data-reveal] { visibility: hidden; }
+}
+
+/* Reduced motion: neutralise CSS motion globally. GSAP/Motion/Lenis are
+   handled in JS (see src/animations). */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
