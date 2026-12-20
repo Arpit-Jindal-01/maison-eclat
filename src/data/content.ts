@@ -8,7 +8,7 @@ export const HERO = {
   primaryCta: { label: 'Discover Lumière', href: '#collections' },
   secondaryCta: { label: 'Request a consultation' },
   /** Credit line for the hero film. */
-  film: { index: 'N° 01', title: 'The Lumière parure', detail: 'Drops, cluster ring and rivière on silk' },
+  film: { index: 'N° 01', title: 'The salon', detail: 'Solitaire, rivière and pear drops in the light' },
   meta: ['Haute Joaillerie', 'Scroll to discover', 'Consultations on request'],
 } as const
 

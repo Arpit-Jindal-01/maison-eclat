@@ -92,6 +92,11 @@ def poster(src: Path, dest: Path, *, from_end: bool = False) -> None:
 # Films whose opening shows the mark as an object in the scene (it moves with the camera, so it
 # cannot be un-blended): start them after it has left the frame. atelier-setting: gone by frame 58.
 SKIP_FRAMES = {"atelier-setting.mp4": 60}
+# Films whose mark cannot be un-blended cleanly are reframed instead, so the corner never ships.
+# maison-reel.mp4 (848x478, re-encoded by a messenger): the boutique shots carry a second, baked-in
+# sparkle that moves with the camera. Both marks always lie right of x=735, so a centred 720x405
+# frame from the left edge contains neither. Nothing is painted or upscaled.
+CROP = {"maison-reel.mp4": "crop=720:405:0:36"}
 
 
 def unmarked(src: str) -> Path:
@@ -100,17 +105,23 @@ def unmarked(src: str) -> Path:
     if out.exists():
         return out
     path = str(SRC / "videos" / src)
-    params = video_fit(path)
+    if src in CROP:
+        ff("-i", path, "-an", "-vf", CROP[src], "-c:v", "ffv1", str(out))
+        print(f"  mark excluded from {src} by reframing ({CROP[src]})")
+        return out
     w, h, rate = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
                                  "stream=width,height,r_frame_rate", "-of", "csv=p=0", path],
                                 capture_output=True, text=True, check=True).stdout.strip().split(",")
+    # Films re-encoded below 1280 wide (e.g. via a messenger) carry a proportionally smaller mark.
+    k = min(1.0, int(w) / 1280)
+    params = video_fit(path, k)
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{w}x{h}",
                             "-r", rate, "-i", "-", "-c:v", "ffv1", str(out)], stdin=subprocess.PIPE)
     skip = SKIP_FRAMES.get(src, 0)
     for i, f in enumerate(frames(path)):
         if i < skip:
             continue
-        enc.stdin.write(clean_frame(f, params).tobytes())
+        enc.stdin.write(clean_frame(f, params, k).tobytes())
     enc.stdin.close()
     if enc.wait():
         raise RuntimeError(f"encoding {out} failed")
@@ -153,7 +164,8 @@ for n in ["packaging-01", "packaging-02", "brand-stationery-01", "journal-01", "
 image("pear-cluster-ring.webp", "hero", "hero-still")
 
 # Videos.
-video("silk-parure.mp4", "hero", "silk-parure")
+# Opening film (owner-supplied 2026-12-20, replaces silk-parure.mp4, whose original stays in assets-src).
+video("maison-reel.mp4", "hero", "maison-reel")
 video("atelier-setting.mp4", "craftsmanship", "atelier-setting")
 video("marble-flatlay.mp4", "campaign", "marble-flatlay")
 video("solitaire-macro.mp4", "scroll", "diamond-reveal", gop=4, webm=False)

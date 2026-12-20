@@ -23,7 +23,7 @@ Original files were copied, not moved; nothing in their original location was re
 
 | ID | Served file(s) under `public/assets/` | Source original | Native px | Used in | Status |
 |---|---|---|---|---|---|
-| HERO-01 | `videos/hero/silk-parure.{mp4,webm}`, `-poster.webp` | `gemini_generated_video_88e4b1be.mp4` | 1280×720, 10s | Hero, full-bleed film (≥ 768px) | in use (limited: 720p shown full-bleed) |
+| HERO-01 | `videos/hero/maison-reel.{mp4,webm}`, `-poster.webp` | owner video sent via WhatsApp 2026-12-20 (`assets-src/videos/maison-reel.mp4`, 848×478): salon, solitaire, line bracelet, pear drops | 720×404, 10s, no audio (reframed to exclude the corner mark, see CROP in optimise-assets.py) | Hero, full-bleed film | in use |
 | HERO-02 | `images/hero/hero-still{,-640}.webp` | pasted image: rose gold pear cluster ring on plinth | 1122×1402 | Hero still for phones, reduced motion, Save-Data, errors | in use |
 | DIAM-01 | `videos/scroll/diamond-reveal.mp4`, `diamond-reveal-poster.webp`, `diamond-reveal-end.webp` | `gemini_generated_video_82130093.mp4` (macro pull-back from inside the stone to the ring) | 1280×720, 10s | Diamond: pinned, scroll-scrubbed; the end frame is the phone/reduced-motion still | in use |
 | CRAFT-02 | `videos/craftsmanship/atelier-setting.{mp4,webm}`, `-poster.webp` | `gemini_generated_video_f7691ba5.mp4` | 1280×720, 7.5s (first 2.5s cut: the mark is in the scene there) | Craftsmanship, main film | in use |

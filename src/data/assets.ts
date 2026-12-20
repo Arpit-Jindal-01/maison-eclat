@@ -70,19 +70,19 @@ export const PHOTOS = {
 
 export type PhotoKey = keyof typeof PHOTOS
 
-const film = (id: string, path: string, label: string, opts: { webm?: boolean; duration?: number } = {}): Film => ({
+const film = (id: string, path: string, label: string, opts: { webm?: boolean; duration?: number; width?: number; height?: number } = {}): Film => ({
   id,
   mp4: url(`videos/${path}.mp4`),
   webm: opts.webm === false ? undefined : url(`videos/${path}.webm`),
   poster: url(`videos/${path}-poster.webp`),
-  width: 1280,
-  height: 720,
+  width: opts.width ?? 1280,
+  height: opts.height ?? 720,
   duration: opts.duration ?? 10,
   label,
 })
 
 export const FILMS = {
-  hero: film('HERO-01', 'hero/silk-parure', 'The Maison’s pieces resting on lavender silk'),
+  hero: film('HERO-01', 'hero/maison-reel', 'The Maison’s salon, then a solitaire, a line bracelet and pear drops in close-up', { width: 720, height: 404 }),
   craft: film('CRAFT-02', 'craftsmanship/atelier-setting', 'A setter at the bench closing the claws of a solitaire, from wide to macro'),
   campaign: film('CAMP-01', 'campaign/marble-flatlay', 'The Lumière parure on marble and silk as the light moves'),
   diamond: {

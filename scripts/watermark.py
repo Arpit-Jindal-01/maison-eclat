@@ -6,7 +6,10 @@ The mark is a white four-point star alpha-blended over the picture, always
 centred 120 px from the right and bottom edges. Its alpha map
 (scripts/sparkle-alpha.npy, 96x96) was measured once from the plain-background
 product shots. Removal reverses the blend:  pixel = (observed - a*255) / (1 - a),
-which restores the real texture underneath instead of painting over it. A small
+which restores the real texture underneath instead of painting over it.
+A video that was re-encoded smaller (e.g. sent through a messenger) carries
+the mark shrunk with the frame: pass k = width / 1280 and the offset and
+star size scale with it, so the film is cleaned at its own resolution. A small
 search over position (±3 px) and strength (alpha gain) picks the fit that
 leaves the least star-shaped edge energy, so compression differences between
 files don't leave a ghost.
@@ -52,13 +55,18 @@ def _ring(a: np.ndarray, width: int) -> np.ndarray:
     return cv2.dilate(m, k) - cv2.erode(m, k)
 
 
-def fit(bgr: np.ndarray) -> tuple[int, int, float, float]:
-    """(dx, dy, scale, gain) that best removes the mark from this picture."""
+def _off(k: float) -> int:
+    return int(round(OFFSET * k))
+
+
+def fit(bgr: np.ndarray, k: float = 1.0) -> tuple[int, int, float, float]:
+    """(dx, dy, scale, gain) that best removes the mark from this picture. `scale` includes k."""
     h, w = bgr.shape[:2]
-    cx, cy = w - OFFSET, h - OFFSET
+    cx, cy = w - _off(k), h - _off(k)
     big = bgr[cy - R - 4:cy + R + 4, cx - R - 4:cx + R + 4].astype(np.float32)
     best = (0, 0, 1.0, 1.0, float("inf"))
-    for scale in (0.9, 0.95, 1.0, 1.05, 1.1, 1.15, 1.2):
+    for s0 in (0.9, 0.95, 1.0, 1.05, 1.1, 1.15, 1.2):
+        scale = round(s0 * k, 4)
         a0 = _alpha(scale)
         ring = _ring(a0, 5).astype(np.float32)
         for dy in range(-3, 4):
@@ -116,35 +124,35 @@ def frames(path: str, step: float | None = None):
     p.wait()
 
 
-def video_fit(path: str) -> tuple[int, int, float, float]:
+def video_fit(path: str, k: float = 1.0) -> tuple[int, int, float, float]:
     """One (dx, dy, scale, gain) for a whole film: the mark is static, so fit it on the
     frame-average of the corner, where the moving picture averages out and the mark stays sharp."""
     fs = list(frames(path, step=0.25))
     mean = np.mean([f.astype(np.float32) for f in fs], 0)
-    return fit(np.clip(mean, 0, 255).astype(np.uint8))
+    return fit(np.clip(mean, 0, 255).astype(np.uint8), k)
 
 
-def clean_frame(bgr: np.ndarray, params: tuple[int, int, float, float]) -> np.ndarray:
+def clean_frame(bgr: np.ndarray, params: tuple[int, int, float, float], k: float = 1.0) -> np.ndarray:
     """Exact un-blend, then a light blur weighted by the mark's alpha: video compression
     rings around the mark's edge, and the films are soft enough that this disappears."""
     dx, dy, scale, gain = params
     h, w = bgr.shape[:2]
-    cx, cy = w - OFFSET + dx, h - OFFSET + dy
+    cx, cy = w - _off(k) + dx, h - _off(k) + dy
     a = np.clip(_alpha(scale) * gain, 0, 0.9)
     sl = (slice(cy - R, cy + R), slice(cx - R, cx + R))
     out = bgr.copy()
     p = _unblend(out[sl].astype(np.float32), a)
     # Un-blending multiplies the codec's noise by 1/(1-a) (up to ~1.6x) inside the star; on flat dark
     # backgrounds that reads as grain, so soften in proportion to that gain.
-    soft = cv2.GaussianBlur(p, (0, 0), 2.6)
-    wgt = cv2.GaussianBlur(np.clip(a / max(float(a.max()), 1e-3) * 1.4, 0, 1), (0, 0), 2.0)[..., None]
+    soft = cv2.GaussianBlur(p, (0, 0), 2.6 * k)
+    wgt = cv2.GaussianBlur(np.clip(a / max(float(a.max()), 1e-3) * 1.4, 0, 1), (0, 0), 2.0 * k)[..., None]
     out[sl] = np.clip(p * (1 - wgt) + soft * wgt, 0, 255).astype(np.uint8)
     # On a flat background a hairline of the edge can still show: retouch it there. Not on detailed
     # backgrounds, where the retouch would notch real edges (folds, facets).
     if _flatness(bgr, cx, cy) < FLAT:
         edge = np.zeros((h, w), np.uint8)
-        edge[sl] = _ring(_alpha(scale), 5) * 255
-        out = cv2.inpaint(out, edge, 4, cv2.INPAINT_TELEA)
+        edge[sl] = _ring(_alpha(scale), max(3, round(5 * k))) * 255
+        out = cv2.inpaint(out, edge, max(3, round(4 * k)), cv2.INPAINT_TELEA)
     return out
 
 
